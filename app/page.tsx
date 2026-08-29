@@ -1,4 +1,5 @@
 import CaseFile from "./CaseFile";
+import LiveChat from "./LiveChat";
 
 const OLD_WAY = [
   "Enquiries land after hours and wait until Monday for a reply",
@@ -59,7 +60,7 @@ export default function Home() {
         </h1>
         <p className="mt-6 text-stone-400 max-w-xl leading-relaxed">
           Intake qualifies leads and runs conflict checks around the clock, fills your case
-          system automatically, and turns instructions into a first draft — with a solicitor's
+          system automatically, and turns instructions into a first draft — with a solicitor&rsquo;s
           sign-off on everything before it goes out.
         </p>
       </header>
@@ -92,10 +93,29 @@ export default function Home() {
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-24">
+        <div className="mb-8 flex items-end justify-between gap-4 flex-wrap">
+          <div>
+            <h2 className="font-serif text-2xl sm:text-3xl">Talk to Intake</h2>
+            <p className="text-stone-500 mt-2 text-sm">
+              This is the real thing — a live Claude agent, a real conflict-check database, and a
+              real matter file that fills itself in as you talk.
+            </p>
+          </div>
+          <a
+            href="/review"
+            className="text-xs uppercase tracking-wide text-[#c9a227] border border-[#c9a227]/40 rounded-sm px-3 py-2 hover:bg-[#c9a227]/10 transition shrink-0"
+          >
+            Solicitor review queue →
+          </a>
+        </div>
+        <LiveChat />
+      </section>
+
+      <section className="max-w-5xl mx-auto px-6 pb-24">
         <div className="mb-8">
-          <h2 className="font-serif text-2xl sm:text-3xl">A matter file, opened by Intake</h2>
+          <h2 className="font-serif text-2xl sm:text-3xl">Example: a matter file, opened by Intake</h2>
           <p className="text-stone-500 mt-2 text-sm">
-            Switch scenarios — the matter file on the right fills itself in as each stage completes.
+            A scripted walkthrough of the same idea, for a quick look without typing.
           </p>
         </div>
         <CaseFile />

@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConflictRole {
+  CLIENT
+  ADVERSE_PARTY
+  RELATED_PARTY
+}
+
+enum MatterStatus {
+  NEW
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum CrmStatus {
+  NOT_CONNECTED
+  PENDING
+  SYNCED
+  ERROR
+}
+
+enum MatterSource {
+  CHAT
+  VOICE
+}
+
+enum ReviewKind {
+  ENQUIRY
+  DRAFT
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum MessageChannel {
+  CHAT
+  VOICE
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model ConflictRecord {
+  id        String       @id @default(cuid())
+  name      String
+  role      ConflictRole
+  matterId  String?
+  matter    Matter?      @relation(fields: [matterId], references: [id])
+  createdAt DateTime     @default(now())
+
+  @@index([name])
+}
+
+model Matter {
+  id            String           @id @default(cuid())
+  reference     String           @unique
+  sessionId     String?          @unique
+  clientName    String?
+  counterparty  String?
+  matterType    String?
+  urgency       String?
+  status        MatterStatus     @default(NEW)
+  crmStatus     CrmStatus        @default(NOT_CONNECTED)
+  clioMatterId  String?
+  source        MatterSource
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  conflictHits  ConflictRecord[]
+  drafts        Draft[]
+  reviewItems   ReviewItem[]
+  messages      Message[]
+}
+
+model ClauseLibrary {
+  id        String   @id @default(cuid())
+  docType   String
+  title     String
+  body      String
+  isDefault Boolean  @default(true)
+  sortOrder Int      @default(0)
+
+  @@index([docType])
+}
+
+model Draft {
+  id        String   @id @default(cuid())
+  matterId  String
+  matter    Matter   @relation(fields: [matterId], references: [id])
+  docType   String
+  content   String
+  flags     String?
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+}
+
+model ReviewItem {
+  id         String       @id @default(cuid())
+  matterId   String
+  matter     Matter       @relation(fields: [matterId], references: [id])
+  kind       ReviewKind
+  summary    String
+  status     ReviewStatus @default(PENDING)
+  reviewNote String?
+  createdAt  DateTime     @default(now())
+  decidedAt  DateTime?
+}
+
+model Message {
+  id        String         @id @default(cuid())
+  matterId  String?
+  matter    Matter?        @relation(fields: [matterId], references: [id])
+  sessionId String
+  channel   MessageChannel
+  role      MessageRole
+  content   String
+  createdAt DateTime       @default(now())
+
+  @@index([sessionId])
+}
+
+model Integration {
+  id           String   @id @default(cuid())
+  provider     String   @unique
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  updatedAt    DateTime @updatedAt
+}
