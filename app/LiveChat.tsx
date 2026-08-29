@@ -119,7 +119,7 @@ export default function LiveChat() {
 
         {!matter ? (
           <p className="text-sm text-stone-400">
-            This fills in live as you talk to Intake on the left — driven by a real Claude agent and a
+            This fills in live as you talk to Intake on the left — driven by a real Gemini agent and a
             real database, not a script.
           </p>
         ) : (

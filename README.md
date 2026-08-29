@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Intake — AI Intake Automation for Small Law Firms
 
-## Getting Started
+**Live demo:** [law-firm-intake-sage.vercel.app](https://law-firm-intake-sage.vercel.app)
 
-First, run the development server:
+A working AI intake agent for small law firms. Intake qualifies new enquiries, runs a conflict check against firm records, opens a matter file, and turns client answers into a first-draft document — with every enquiry held for a solicitor's sign-off before anything goes out.
+
+## What this is
+
+Unlike a scripted mockup, the live chat on the demo is backed by a real agent loop: a Gemini model with function-calling tools that can look up conflicts, open matters, and write matter-file updates to a real Postgres database (Neon, via Prisma) as the conversation happens. A separate scripted walkthrough is also included on the page for a quick look without typing.
+
+Real integrations built out alongside the chat agent:
+- **Conflict checking** against seeded client/matter records before a human ever opens the file.
+- **Clio OAuth integration** (`lib/clio.ts`) — authorizes against the real Clio API and syncs matter data.
+- **Twilio voice webhooks** (`app/api/voice/`) — the same intake agent answering phone enquiries, not just web chat.
+- **Solicitor review queue** (`app/review/`) — an authenticated queue where every AI-drafted output is held for human sign-off before it's actioned.
+
+## Tech stack
+
+- Next.js 16 (App Router) · React 19 · TypeScript
+- Google Gemini API (`@google/genai`) with function-calling tools for the agent loop
+- Prisma + Neon (serverless Postgres)
+- Twilio (voice webhooks)
+- Clio OAuth (practice management sync)
+- Tailwind CSS v4
+
+## Getting started
 
 ```bash
+npm install
+npx prisma migrate deploy
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires `GEMINI_API_KEY`, a Neon `DATABASE_URL`, and (for the Clio/Twilio integrations) `CLIO_CLIENT_ID`/`CLIO_CLIENT_SECRET`/`CLIO_REDIRECT_URI` and Twilio credentials as environment variables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000) to view it.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+- `app/LiveChat.tsx` / `app/api/chat/route.ts` — the live chat UI and the agent's chat endpoint
+- `lib/agent.ts` — the Gemini agent loop and its function-calling tools (conflict check, open matter, etc.)
+- `lib/clio.ts` — Clio OAuth flow and practice-management sync
+- `app/api/voice/` — Twilio voice webhook handlers for phone-based intake
+- `app/review/` — the authenticated solicitor review queue
+- `prisma/schema.prisma` — the data model (clients, matters, conflict records, review items)
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT — see [LICENSE](LICENSE).

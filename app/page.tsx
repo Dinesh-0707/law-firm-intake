@@ -97,7 +97,7 @@ export default function Home() {
           <div>
             <h2 className="font-serif text-2xl sm:text-3xl">Talk to Intake</h2>
             <p className="text-stone-500 mt-2 text-sm">
-              This is the real thing — a live Claude agent, a real conflict-check database, and a
+              This is the real thing — a live Gemini agent, a real conflict-check database, and a
               real matter file that fills itself in as you talk.
             </p>
           </div>
