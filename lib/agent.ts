@@ -4,7 +4,7 @@ import { createClioMatter } from "./clio";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.6-flash";
 
 const SYSTEM_PROMPT = `You are Intake, an AI intake assistant for Harlow & Bright Solicitors, a small law firm.
 
