@@ -1,107 +1,125 @@
-import IntakeDemo from "./IntakeDemo";
+import CaseFile from "./CaseFile";
 
-const PROBLEMS = [
-  {
-    stat: "Overnight",
-    title: "enquiries go cold",
-    body: "A prospect messages at 9pm, gets no reply until Monday, and instructs a firm that answered first.",
-  },
-  {
-    stat: "Billable hours",
-    title: "lost to drafting",
-    body: "Fee-earners spend evenings on first drafts that a clause library and a template could produce in minutes.",
-  },
-  {
-    stat: "Buried",
-    title: "in document work",
-    body: "Routine intake, NDAs, and letters of engagement pile up behind higher-value client work.",
-  },
+const OLD_WAY = [
+  "Enquiries land after hours and wait until Monday for a reply",
+  "Fee-earners spend evenings drafting instead of billing",
+  "Conflict checks happen after a partner has already looked at the file",
+  "Routine documents bury higher-value client work",
+];
+
+const NEW_WAY = [
+  "Every enquiry is qualified within seconds, day or night",
+  "First drafts are ready before a fee-earner opens the file",
+  "Conflict checks run automatically, before anyone looks",
+  "Nothing reaches a client without a solicitor's sign-off",
 ];
 
 const FEATURES = [
   {
-    title: "24/7 intake, always on",
-    body: "Every enquiry — web, phone, or email — is picked up instantly and qualified, day or night.",
+    n: "01",
+    title: "24/7 intake",
+    body: "Every enquiry — web, phone, or email — is qualified the moment it arrives.",
   },
   {
+    n: "02",
     title: "Conflict checks before a human looks",
-    body: "Runs against your client and matter records automatically, so nothing lands on a desk unchecked.",
+    body: "Runs against your client and matter records automatically, before a file lands on anyone's desk.",
   },
   {
-    title: "Auto-fills the case system",
+    n: "03",
+    title: "Case system, filled automatically",
     body: "Client details, matter type, and urgency are written straight into Clio or your practice system.",
   },
   {
-    title: "Turns answers into first drafts",
-    body: "Structured questionnaires become a usable first draft, not a blank page for a fee-earner to start from.",
+    n: "04",
+    title: "Answers become first drafts",
+    body: "Structured questionnaires produce a usable draft, not a blank page.",
   },
   {
-    title: "Firm-specific clause library",
-    body: "Drafts pull from your own approved clauses and defaults — not a generic template.",
+    n: "05",
+    title: "Your own clause library",
+    body: "Drafts are built from the firm's approved clauses and defaults — never a generic template.",
   },
   {
-    title: "Human review built in",
-    body: "Nothing goes to a client automatically. Every enquiry and draft is routed for sign-off before it's sent.",
+    n: "06",
+    title: "Human review, built in",
+    body: "Every enquiry and draft is held for a solicitor's sign-off before anything is sent.",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(52,211,153,0.08),_transparent_60%)]" />
-
-      <header className="relative max-w-6xl mx-auto px-6 pt-24 pb-16 text-center">
-        <p className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-3 py-1 mb-6">
-          Built for small law firms
+    <div className="min-h-screen bg-[#0b0e13] text-stone-100">
+      <header className="max-w-5xl mx-auto px-6 pt-28 pb-20">
+        <p className="text-xs uppercase tracking-[0.25em] text-[#c9a227] mb-6">
+          AI intake for small law firms
         </p>
-        <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.05]">
-          The enquiry that goes cold<br className="hidden sm:block" /> overnight was never coming back.
+        <h1 className="font-serif text-4xl sm:text-5xl leading-tight max-w-2xl">
+          The enquiry that goes cold overnight was never coming back.
         </h1>
-        <p className="mt-6 text-lg text-zinc-400 max-w-2xl mx-auto">
-          Intake is an AI intake agent that qualifies leads and runs conflict checks 24/7, fills your
-          case system automatically, and turns instructions into a first draft — with a human sign-off
-          on everything before it goes out.
+        <p className="mt-6 text-stone-400 max-w-xl leading-relaxed">
+          Intake qualifies leads and runs conflict checks around the clock, fills your case
+          system automatically, and turns instructions into a first draft — with a solicitor's
+          sign-off on everything before it goes out.
         </p>
       </header>
 
-      <section className="relative max-w-6xl mx-auto px-6 pb-20">
-        <div className="grid sm:grid-cols-3 gap-4">
-          {PROBLEMS.map((p) => (
-            <div key={p.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-              <p className="text-2xl font-semibold text-red-400 mb-2">{p.stat}</p>
-              <p className="text-sm font-semibold text-zinc-100">{p.title}</p>
-              <p className="text-sm text-zinc-500 mt-1.5 leading-relaxed">{p.body}</p>
-            </div>
-          ))}
+      <section className="max-w-5xl mx-auto px-6 pb-24">
+        <div className="grid sm:grid-cols-2 border border-stone-800 rounded-sm overflow-hidden">
+          <div className="p-8 border-b sm:border-b-0 sm:border-r border-stone-800">
+            <p className="text-xs uppercase tracking-[0.2em] text-stone-500 mb-5">Without intake automation</p>
+            <ul className="space-y-4">
+              {OLD_WAY.map((line) => (
+                <li key={line} className="flex gap-3 text-sm text-stone-400">
+                  <span className="text-red-500/70 mt-0.5">–</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="p-8 bg-[#c9a227]/[0.04]">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#c9a227] mb-5">With Intake</p>
+            <ul className="space-y-4">
+              {NEW_WAY.map((line) => (
+                <li key={line} className="flex gap-3 text-sm text-stone-200">
+                  <span className="text-[#c9a227] mt-0.5">+</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      <section className="relative max-w-6xl mx-auto px-6 pb-24">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white">See it handle a real enquiry</h2>
-          <p className="text-zinc-500 mt-2">Switch scenarios below — the matter record fills itself in as the intake happens.</p>
+      <section className="max-w-5xl mx-auto px-6 pb-24">
+        <div className="mb-8">
+          <h2 className="font-serif text-2xl sm:text-3xl">A matter file, opened by Intake</h2>
+          <p className="text-stone-500 mt-2 text-sm">
+            Switch scenarios — the matter file on the right fills itself in as each stage completes.
+          </p>
         </div>
-        <IntakeDemo />
+        <CaseFile />
       </section>
 
-      <section className="relative max-w-6xl mx-auto px-6 pb-24">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white">What Intake does on every enquiry</h2>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <section className="max-w-5xl mx-auto px-6 pb-24">
+        <h2 className="font-serif text-2xl sm:text-3xl mb-10">What Intake does on every enquiry</h2>
+        <div className="divide-y divide-stone-800 border-t border-b border-stone-800">
           {FEATURES.map((f) => (
-            <div key={f.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-              <p className="text-sm font-semibold text-emerald-300">{f.title}</p>
-              <p className="text-sm text-zinc-500 mt-1.5 leading-relaxed">{f.body}</p>
+            <div key={f.n} className="flex gap-6 py-6">
+              <span className="font-serif text-[#c9a227] text-lg w-8 shrink-0">{f.n}</span>
+              <div>
+                <p className="text-sm font-semibold text-stone-100">{f.title}</p>
+                <p className="text-sm text-stone-500 mt-1 leading-relaxed">{f.body}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="relative max-w-6xl mx-auto px-6 pb-20 text-center">
-        <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] px-8 py-12">
-          <h2 className="text-2xl font-semibold text-white">Stop losing enquiries to the clock.</h2>
-          <p className="text-zinc-400 mt-2 max-w-xl mx-auto">
+      <footer className="max-w-5xl mx-auto px-6 pb-24">
+        <div className="border border-[#c9a227]/30 bg-[#c9a227]/[0.05] rounded-sm px-8 py-12 text-center">
+          <h2 className="font-serif text-2xl">Stop losing enquiries to the clock.</h2>
+          <p className="text-stone-400 mt-3 max-w-xl mx-auto text-sm leading-relaxed">
             This is a portfolio demo of an AI intake automation concept for small law firms —
             built to show the end-to-end flow from enquiry to a reviewed, actioned matter.
           </p>
