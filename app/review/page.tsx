@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { isClioConnected } from "@/lib/clio";
 import { decideReviewItem, logoutOfReview } from "@/app/actions/review";
 
+export const dynamic = "force-dynamic";
+
 export default async function ReviewPage() {
   const items = await prisma.reviewItem.findMany({
     orderBy: { createdAt: "desc" },
