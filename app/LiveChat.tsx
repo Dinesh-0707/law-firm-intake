@@ -85,7 +85,7 @@ export default function LiveChat() {
           )}
         </div>
         <p className="mt-3 text-[11px] text-amber-400">
-          Portfolio demo: do not enter real personal or confidential details.
+          Portfolio demo with fictional data: do not enter real personal or confidential details. Phone calls and Clio sync are switched off.
         </p>
         <div className="mt-2 flex gap-2">
           <input

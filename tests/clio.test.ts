@@ -4,9 +4,11 @@ import assert from "node:assert/strict";
 process.env.SESSION_SECRET = "test-only-secret-".padEnd(48, "x");
 process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/none";
 process.env.CLIO_CLIENT_ID = "id";
+(globalThis as unknown as { prisma: unknown }).prisma = { message: { count: async () => 0 } };
 process.env.CLIO_REDIRECT_URI = "https://x.test/api/clio/callback";
 
 test("Clio routes require a reviewer and a matching state", async () => {
+  process.env.CLIO_ENABLED = "true";
   const { NextRequest } = await import("next/server");
   const { createReviewSessionToken } = await import("../lib/reviewAuth");
   const authorize = (await import("../app/api/clio/authorize/route")).GET;
@@ -26,4 +28,11 @@ test("Clio routes require a reviewer and a matching state", async () => {
     new NextRequest(url, { headers: { cookie: `${cookie}; clio_oauth_state=real` } })
   );
   assert.equal(forged.status, 403);
+});
+
+test("Clio routes do not exist unless Clio is enabled", async () => {
+  delete process.env.CLIO_ENABLED;
+  const { NextRequest } = await import("next/server");
+  const { GET } = await import("../app/api/clio/authorize/route");
+  assert.equal((await GET(new NextRequest("https://x.test/api/clio/authorize"))).status, 404);
 });

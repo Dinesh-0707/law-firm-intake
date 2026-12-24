@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getClioAuthorizeUrl } from "@/lib/clio";
-import { COOKIE_NAME, verifyReviewSessionToken } from "@/lib/reviewAuth";
+import { clioEnabled, getClioAuthorizeUrl } from "@/lib/clio";
+import { COOKIE_NAME } from "@/lib/reviewAuth";
+import { hasActiveSession } from "@/lib/session";
 
 export async function GET(request: NextRequest) {
-  if (!(await verifyReviewSessionToken(request.cookies.get(COOKIE_NAME)?.value))) {
+  if (!clioEnabled()) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!(await hasActiveSession(request.cookies.get(COOKIE_NAME)?.value))) {
     return NextResponse.redirect(new URL("/review/login", request.url));
   }
   if (!process.env.CLIO_CLIENT_ID || !process.env.CLIO_REDIRECT_URI) {

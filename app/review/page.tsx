@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { COOKIE_NAME, verifyReviewSessionToken } from "@/lib/reviewAuth";
+import { hasActiveSession } from "@/lib/session";
+import { COOKIE_NAME } from "@/lib/reviewAuth";
 import { prisma } from "@/lib/prisma";
-import { isClioConnected } from "@/lib/clio";
+import { clioEnabled, isClioConnected } from "@/lib/clio";
 import { decideReviewItem, logoutOfReview } from "@/app/actions/review";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function ReviewPage() {
   // Checked here as well as in proxy.ts, so the data does not depend on the proxy alone.
   const token = (await cookies()).get(COOKIE_NAME)?.value;
-  if (!(await verifyReviewSessionToken(token))) redirect("/review/login");
+  if (!(await hasActiveSession(token))) redirect("/review/login");
 
   const items = await prisma.reviewItem.findMany({
     orderBy: { createdAt: "desc" },
@@ -32,7 +33,7 @@ export default async function ReviewPage() {
             <h1 className="font-serif text-3xl">Review queue</h1>
           </div>
           <div className="flex items-center gap-3">
-            {clioConnected ? (
+            {!clioEnabled() ? null : clioConnected ? (
               <span className="text-xs text-emerald-500 border border-emerald-800/50 rounded-sm px-3 py-2">
                 Clio connected
               </span>

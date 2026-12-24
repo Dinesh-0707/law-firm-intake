@@ -8,10 +8,11 @@ process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/none";
 type Row = { id: number; sessionId: string; role: string; content: string; createdAt: Date };
 let rows: Row[] = [];
 let nextId = 1;
-type Where = { sessionId?: string | { startsWith: string }; role?: string; createdAt?: { gte: Date } };
+type Where = { sessionId?: string | { startsWith: string }; role?: string; createdAt?: { gte?: Date; lt?: Date } };
 const matches = (row: Row, w: Where) =>
   (w.role === undefined || row.role === w.role) &&
-  (w.createdAt === undefined || row.createdAt >= w.createdAt.gte) &&
+  (w.createdAt?.gte === undefined || row.createdAt >= w.createdAt.gte) &&
+  (w.createdAt?.lt === undefined || row.createdAt < w.createdAt.lt) &&
   (w.sessionId === undefined ||
     (typeof w.sessionId === "string"
       ? row.sessionId === w.sessionId
@@ -114,6 +115,7 @@ test("changing the password ends existing sessions", async () => {
 
 test("a correctly signed Twilio request is accepted", async () => {
   process.env.TWILIO_AUTH_TOKEN = "test-token";
+  process.env.VOICE_ENABLED = "true";
   const twilio = (await import("twilio")).default;
   const { validateTwilioSignature } = await import("../lib/twilioAuth");
   const url = "https://x.test/api/voice/respond";
@@ -121,4 +123,36 @@ test("a correctly signed Twilio request is accepted", async () => {
   const signature = twilio.getExpectedTwilioSignature("test-token", url, params);
   assert.equal(validateTwilioSignature(url, params, signature), true);
   assert.equal(validateTwilioSignature(url, { ...params, SpeechResult: "changed" }, signature), false);
+});
+
+test("a correctly signed request is refused while voice is switched off", async () => {
+  process.env.TWILIO_AUTH_TOKEN = "test-token";
+  delete process.env.VOICE_ENABLED;
+  const twilio = (await import("twilio")).default;
+  const { validateTwilioSignature } = await import("../lib/twilioAuth");
+  const signature = twilio.getExpectedTwilioSignature("test-token", "https://x.test/a", {});
+  assert.equal(validateTwilioSignature("https://x.test/a", {}, signature), false);
+});
+
+test("signing out revokes the session even if the cookie was copied", async () => {
+  rows = [];
+  const { createReviewSessionToken: create } = await import("../lib/reviewAuth");
+  const { hasActiveSession, revokeSession } = await import("../lib/session");
+  const [first, second] = [await create(), await create()];
+  await revokeSession(first);
+  assert.equal(await hasActiveSession(first), false);
+  assert.equal(await hasActiveSession(second), true);
+});
+
+test("old messages are deleted only when retention is configured", async () => {
+  const old = { id: 999, sessionId: "s", role: "USER", content: "x", createdAt: new Date(Date.now() - 40 * 86_400_000) };
+  const { purgeExpiredMessages } = await import("../lib/rateLimit");
+  rows = [old];
+  delete process.env.MESSAGE_RETENTION_DAYS;
+  await purgeExpiredMessages();
+  assert.equal(rows.length, 1);
+  process.env.MESSAGE_RETENTION_DAYS = "30";
+  await purgeExpiredMessages();
+  assert.equal(rows.length, 0);
+  delete process.env.MESSAGE_RETENTION_DAYS;
 });

@@ -4,7 +4,7 @@ const COOKIE_NAME = "review_session";
 
 export async function createReviewSessionToken() {
   const pv = passwordVersion(process.env.REVIEW_PASSWORD);
-  return signToken({ role: "reviewer", pv }, "reviewer", 60 * 60 * 12);
+  return signToken({ role: "reviewer", pv }, "reviewer", 60 * 60 * 2);
 }
 
 export async function verifyReviewSessionToken(token: string | undefined) {
