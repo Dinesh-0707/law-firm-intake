@@ -29,10 +29,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Migrations apply to an empty database
+      - name: Migrations stay inside law_intake on a shared database
         run: |
+          # Mimic production: another app already owns a "Message" table in public.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE TABLE public."Message" (marker text)' -c "INSERT INTO public.\"Message\" VALUES ('keep')"
           npx prisma migrate deploy
           npx prisma migrate status
+          test "$(psql "$DATABASE_URL" -Atc "select count(*) from information_schema.tables where table_schema='law_intake' and table_name in ('Matter','Message','ConflictRecord','ClauseLibrary','Draft','ReviewItem','Integration')")" = 7
+          test "$(psql "$DATABASE_URL" -Atc "select string_agg(table_name, ',') from information_schema.tables where table_schema='public'")" = "Message"
+          test "$(psql "$DATABASE_URL" -Atc 'select marker from public."Message"')" = keep
       - run: npm test
       - run: npx tsc --noEmit
       - run: npm run lint
