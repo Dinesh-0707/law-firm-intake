@@ -2,9 +2,10 @@ import { prisma } from "./prisma";
 
 const CLIO_BASE = "https://app.clio.com";
 
-export function getClioAuthorizeUrl() {
+export function getClioAuthorizeUrl(state: string) {
   const params = new URLSearchParams({
     response_type: "code",
+    state,
     client_id: process.env.CLIO_CLIENT_ID ?? "",
     redirect_uri: process.env.CLIO_REDIRECT_URI ?? "",
   });

@@ -86,17 +86,28 @@ async function runTool(name: string, input: Record<string, unknown>, sessionId: 
     case "check_conflict": {
       const name_ = String(input.name ?? "");
       const counterparty = input.counterparty ? String(input.counterparty) : undefined;
-      const terms = [name_, counterparty].filter(Boolean) as string[];
-      const hits = await prisma.conflictRecord.findMany({
+      const terms = [name_, counterparty]
+        .map((t) => t?.trim())
+        .filter((t): t is string => !!t && t.length >= 3);
+      if (!name_.trim() || terms.length === 0) {
+        return { clear: false, reason: "A full name is needed to run the check." };
+      }
+      const hit = await prisma.conflictRecord.findFirst({
         where: {
           OR: terms.map((t) => ({ name: { contains: t, mode: "insensitive" as const } })),
         },
+        select: { id: true },
       });
-      return hits.length > 0
-        ? { clear: false, matches: hits.map((h) => ({ name: h.name, role: h.role })) }
-        : { clear: true, matches: [] };
+      // Never return who matched: the model could repeat client names to the visitor.
+      return hit
+        ? { clear: false, reason: "A solicitor must check this before it goes further." }
+        : { clear: true };
     }
     case "create_matter": {
+      const existing = await prisma.matter.findUnique({ where: { sessionId } });
+      if (existing) {
+        return { matterId: existing.id, reference: existing.reference, crmStatus: existing.crmStatus };
+      }
       const reference = `M-${Math.floor(1000 + Math.random() * 9000)}`;
       const matter = await prisma.matter.create({
         data: {
@@ -133,7 +144,10 @@ async function runTool(name: string, input: Record<string, unknown>, sessionId: 
       return { matterId: updated.id, reference: updated.reference, crmStatus: updated.crmStatus };
     }
     case "generate_draft": {
-      const matterId = String(input.matterId ?? "");
+      // Use this session's own matter; never trust an ID supplied through the conversation.
+      const own = await prisma.matter.findUnique({ where: { sessionId }, select: { id: true } });
+      if (!own) return { error: "Create the matter first." };
+      const matterId = own.id;
       const docType = String(input.docType ?? "nda");
       const requestedTerms = input.requestedTerms ? String(input.requestedTerms) : "";
 
@@ -175,19 +189,19 @@ async function runTool(name: string, input: Record<string, unknown>, sessionId: 
         },
       });
 
-      if (matterId) {
-        await prisma.matter.update({
-          where: { id: matterId },
-          data: { crmStatus: "PENDING" },
-        });
-      }
+      await prisma.matter.update({
+        where: { id: matterId },
+        data: { crmStatus: "PENDING" },
+      });
 
       return { draftId: draft.id, flag: draft.flags ?? null };
     }
     case "flag_for_review": {
+      const own = await prisma.matter.findUnique({ where: { sessionId }, select: { id: true } });
+      if (!own) return { error: "Create the matter first." };
       const item = await prisma.reviewItem.create({
         data: {
-          matterId: String(input.matterId ?? ""),
+          matterId: own.id,
           kind: (input.kind as "ENQUIRY" | "DRAFT") ?? "ENQUIRY",
           summary: String(input.summary ?? ""),
         },
