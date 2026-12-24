@@ -1,29 +1,15 @@
-import { SignJWT, jwtVerify } from "jose";
+import { passwordVersion, signToken, verifyToken } from "./security";
 
 const COOKIE_NAME = "review_session";
 
-function getSecret() {
-  const password = process.env.REVIEW_PASSWORD;
-  if (!password) throw new Error("REVIEW_PASSWORD is not set");
-  return new TextEncoder().encode(password);
-}
-
 export async function createReviewSessionToken() {
-  return new SignJWT({ role: "reviewer" })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("12h")
-    .sign(getSecret());
+  const pv = passwordVersion(process.env.REVIEW_PASSWORD);
+  return signToken({ role: "reviewer", pv }, "reviewer", 60 * 60 * 2);
 }
 
 export async function verifyReviewSessionToken(token: string | undefined) {
-  if (!token) return false;
-  try {
-    await jwtVerify(token, getSecret());
-    return true;
-  } catch {
-    return false;
-  }
+  const payload = await verifyToken(token, "reviewer");
+  return payload?.role === "reviewer" && payload.pv === passwordVersion(process.env.REVIEW_PASSWORD);
 }
 
 export { COOKIE_NAME };

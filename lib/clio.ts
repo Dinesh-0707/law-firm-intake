@@ -2,9 +2,13 @@ import { prisma } from "./prisma";
 
 const CLIO_BASE = "https://app.clio.com";
 
-export function getClioAuthorizeUrl() {
+/** Off in the public demo: OAuth tokens would be stored without extra encryption. */
+export const clioEnabled = () => process.env.CLIO_ENABLED === "true";
+
+export function getClioAuthorizeUrl(state: string) {
   const params = new URLSearchParams({
     response_type: "code",
+    state,
     client_id: process.env.CLIO_CLIENT_ID ?? "",
     redirect_uri: process.env.CLIO_REDIRECT_URI ?? "",
   });
@@ -75,6 +79,7 @@ async function refreshClioToken(refreshToken: string) {
 }
 
 async function getValidClioToken() {
+  if (!clioEnabled()) return null;
   const integration = await prisma.integration.findUnique({ where: { provider: "clio" } });
   if (!integration) return null;
 
@@ -86,6 +91,7 @@ async function getValidClioToken() {
 }
 
 export async function isClioConnected() {
+  if (!clioEnabled()) return false;
   const integration = await prisma.integration.findUnique({ where: { provider: "clio" } });
   return !!integration;
 }

@@ -15,12 +15,7 @@ type MatterState = {
   reviewItems: { status: string }[];
 } | null;
 
-function newSessionId() {
-  return `s_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-}
-
 export default function LiveChat() {
-  const [sessionId] = useState(newSessionId);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
@@ -47,10 +42,13 @@ export default function LiveChat() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, message: text }),
+        body: JSON.stringify({ message: text }),
       });
-      if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
+      if (!res.ok) {
+        setMessages((m) => [...m, { role: "assistant", content: data.error ?? "Something went wrong." }]);
+        return;
+      }
       setMessages((m) => [...m, { role: "assistant", content: data.reply }]);
       setMatter(data.matter);
     } catch {
@@ -86,9 +84,13 @@ export default function LiveChat() {
             </div>
           )}
         </div>
-        <div className="mt-3 flex gap-2">
+        <p className="mt-3 text-[11px] text-amber-400">
+          Portfolio demo with fictional data: do not enter real personal or confidential details. Phone calls and Clio sync are switched off.
+        </p>
+        <div className="mt-2 flex gap-2">
           <input
             value={input}
+            maxLength={1000}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") send();
