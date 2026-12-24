@@ -1,20 +1,36 @@
-# Intake — AI Intake Automation for Small Law Firms
+![Intake: AI Intake Automation for Small Law Firms: Qualify enquiries, check conflicts and hold drafts for human review](docs/assets/banner.svg)
 
-**Live demo:** temporarily offline for security maintenance.
+# Intake: AI Intake Automation for Small Law Firms
 
-A working AI intake agent for small law firms. Intake qualifies new enquiries, runs a conflict check against firm records, opens a matter file, and turns client answers into a first-draft document — with every enquiry held for a solicitor's sign-off before anything goes out.
+**Qualify enquiries, check conflicts and hold drafts for human review**
 
-## What this is
+![Next.js](https://img.shields.io/badge/Next.js-0D1B2E?style=flat-square&logo=nextdotjs&logoColor=22D3EE) ![TypeScript](https://img.shields.io/badge/TypeScript-0D1B2E?style=flat-square&logo=typescript&logoColor=22D3EE) ![Gemini](https://img.shields.io/badge/Gemini-0D1B2E?style=flat-square) ![Prisma](https://img.shields.io/badge/Prisma-0D1B2E?style=flat-square&logo=prisma&logoColor=22D3EE)
 
-Unlike a scripted mockup, the live chat on the demo is backed by a real agent loop: a Gemini model with function-calling tools that can look up conflicts, open matters, and write matter-file updates to a real Postgres database (Neon, via Prisma) as the conversation happens. A separate scripted walkthrough is also included on the page for a quick look without typing.
+> **Portfolio prototype. No public demo is offered at present.** Not a production system; use fictional data only.
 
-Real integrations built out alongside the chat agent:
-- **Conflict checking** against seeded client/matter records before a human ever opens the file.
-- **Clio OAuth integration** (`lib/clio.ts`) — code for Clio authorization and matter sync; switched off in the public demo.
-- **Twilio voice webhooks** (`app/api/voice/`) — phone intake; switched off in the public demo.
-- **Solicitor review queue** (`app/review/`) — an authenticated queue where every AI-drafted output is held for human sign-off before it's actioned.
+| At a glance |  |
+|---|---|
+| **What it is** | A chat agent that takes a new legal enquiry through conflict check, matter opening and first draft. |
+| **Why it matters** | Small firms lose time on intake, and an unchecked conflict or draft is a professional risk. |
+| **Skills shown** | Tool-calling agents, database design, human-in-the-loop review, API security. |
+| **What was achieved** | A working prototype loop in code, with every draft held for solicitor sign-off. |
 
-## Tech stack
+## Project overview
+
+A Gemini model calls four tools (conflict check, create matter, generate draft, flag for review) that read and write a Postgres database. A separate scripted walkthrough is included.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  U[Enquirer chat] --> A[Gemini agent loop]
+  A --> T[Tools: conflict check, matter, draft, flag]
+  T --> D[(Postgres via Prisma)]
+  D --> R[Solicitor review queue]
+```
+Code for Clio sync and Twilio phone intake is included and switched off by default.
+
+## Technology stack
 
 - Next.js 16 (App Router) · React 19 · TypeScript
 - Google Gemini API (`@google/genai`) with function-calling tools for the agent loop
@@ -22,6 +38,13 @@ Real integrations built out alongside the chat agent:
 - Twilio (voice webhooks)
 - Clio OAuth (practice management sync)
 - Tailwind CSS v4
+
+## Integrations
+
+- **Conflict checking** against seeded client/matter records before a human ever opens the file.
+- **Clio OAuth integration** (`lib/clio.ts`) — code for Clio authorization and matter sync; switched off in the public demo.
+- **Twilio voice webhooks** (`app/api/voice/`) — phone intake; switched off in the public demo.
+- **Solicitor review queue** (`app/review/`) — an authenticated queue where every AI-drafted output is held for human sign-off before it's actioned.
 
 ## Getting started
 
@@ -36,7 +59,7 @@ Requires `GEMINI_API_KEY`, a Neon `DATABASE_URL`, and (for the Clio/Twilio integ
 
 Open [http://localhost:3000](http://localhost:3000) to view it.
 
-## Project structure
+## Repository structure
 
 - `app/LiveChat.tsx` / `app/api/chat/route.ts` — the live chat UI and the agent's chat endpoint
 - `lib/agent.ts` — the Gemini agent loop and its function-calling tools (conflict check, open matter, etc.)
@@ -61,6 +84,24 @@ This is a portfolio demo, not a production system. Use fictional data only.
 
 Known limits: one shared password, no per-user accounts, and demo records are not deleted automatically.
 
+## Potential value
+
+A firm could use this pattern to structure intake before a solicitor reviews it. No time saving or client outcome has been measured, and it has not been used by a law firm.
+
+## Skills demonstrated
+
+- Function-calling agent design.
+- Human review as a safety control.
+- Session handling and rate limiting.
+- Security testing.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Author
+
+**Dinesh Navaneethan**<br>
+MSc Artificial Intelligence with Business Strategy — Aston University
+
+[Portfolio](https://dinesh-0707.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/dineshnavaneethan/)
