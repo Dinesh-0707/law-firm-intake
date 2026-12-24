@@ -30,6 +30,11 @@ export function hashClient(headers: Headers): string {
   return createHmac("sha256", sessionSecret()).update(ip).digest("hex").slice(0, 16);
 }
 
+/** Ties a session to the current password, so changing it signs everyone out. */
+export function passwordVersion(password: string | undefined): string {
+  return createHmac("sha256", sessionSecret()).update(password ?? "").digest("hex").slice(0, 16);
+}
+
 export function newVisitorId(clientHash: string): string {
   return `web_${clientHash}_${randomUUID()}`;
 }

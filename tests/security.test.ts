@@ -102,3 +102,23 @@ test("voice webhooks reject unsigned requests", async () => {
     assert.equal(res.status, 403);
   }
 });
+
+test("changing the password ends existing sessions", async () => {
+  const { createReviewSessionToken, verifyReviewSessionToken } = await import("../lib/reviewAuth");
+  process.env.REVIEW_PASSWORD = "first-password";
+  const token = await createReviewSessionToken();
+  assert.equal(await verifyReviewSessionToken(token), true);
+  process.env.REVIEW_PASSWORD = "second-password";
+  assert.equal(await verifyReviewSessionToken(token), false);
+});
+
+test("a correctly signed Twilio request is accepted", async () => {
+  process.env.TWILIO_AUTH_TOKEN = "test-token";
+  const twilio = (await import("twilio")).default;
+  const { validateTwilioSignature } = await import("../lib/twilioAuth");
+  const url = "https://x.test/api/voice/respond";
+  const params = { CallSid: "CA1", SpeechResult: "hello" };
+  const signature = twilio.getExpectedTwilioSignature("test-token", url, params);
+  assert.equal(validateTwilioSignature(url, params, signature), true);
+  assert.equal(validateTwilioSignature(url, { ...params, SpeechResult: "changed" }, signature), false);
+});

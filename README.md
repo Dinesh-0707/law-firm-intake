@@ -54,6 +54,7 @@ This is a portfolio demo, not a production system. Do not enter real personal de
 - Password sign-in allows 5 attempts per client in 15 minutes.
 - Voice webhooks are rejected unless `TWILIO_AUTH_TOKEN` is set and the signature is valid.
 - Connecting Clio requires a signed-in reviewer.
+- Changing the review password signs out existing sessions.
 - Run `npm test` for the security tests.
 
 Known limits: one shared password, no per-user accounts, and no automatic deletion of stored messages.

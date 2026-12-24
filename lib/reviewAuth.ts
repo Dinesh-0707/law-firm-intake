@@ -1,13 +1,15 @@
-import { signToken, verifyToken } from "./security";
+import { passwordVersion, signToken, verifyToken } from "./security";
 
 const COOKIE_NAME = "review_session";
 
 export async function createReviewSessionToken() {
-  return signToken({ role: "reviewer" }, "reviewer", 60 * 60 * 12);
+  const pv = passwordVersion(process.env.REVIEW_PASSWORD);
+  return signToken({ role: "reviewer", pv }, "reviewer", 60 * 60 * 12);
 }
 
 export async function verifyReviewSessionToken(token: string | undefined) {
-  return (await verifyToken(token, "reviewer"))?.role === "reviewer";
+  const payload = await verifyToken(token, "reviewer");
+  return payload?.role === "reviewer" && payload.pv === passwordVersion(process.env.REVIEW_PASSWORD);
 }
 
 export { COOKIE_NAME };
